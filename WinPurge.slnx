@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WinPurge.App/WinPurge.App.csproj" />
+    <Project Path="src/WinPurge.Core/WinPurge.Core.csproj" />
+  </Folder>
+</Solution>

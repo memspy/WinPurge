@@ -1,0 +1,12 @@
+D:\code\WinPurge\src\WinPurge.Core\obj\Debug\net8.0-windows\WinPurge.Core.csproj.AssemblyReference.cache
+D:\code\WinPurge\src\WinPurge.Core\obj\Debug\net8.0-windows\WinPurge.Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\code\WinPurge\src\WinPurge.Core\obj\Debug\net8.0-windows\WinPurge.Core.AssemblyInfoInputs.cache
+D:\code\WinPurge\src\WinPurge.Core\obj\Debug\net8.0-windows\WinPurge.Core.AssemblyInfo.cs
+D:\code\WinPurge\src\WinPurge.Core\obj\Debug\net8.0-windows\WinPurge.Core.csproj.CoreCompileInputs.cache
+D:\code\WinPurge\src\WinPurge.Core\bin\Debug\net8.0-windows\WinPurge.Core.deps.json
+D:\code\WinPurge\src\WinPurge.Core\bin\Debug\net8.0-windows\WinPurge.Core.dll
+D:\code\WinPurge\src\WinPurge.Core\bin\Debug\net8.0-windows\WinPurge.Core.pdb
+D:\code\WinPurge\src\WinPurge.Core\obj\Debug\net8.0-windows\WinPurge.Core.dll
+D:\code\WinPurge\src\WinPurge.Core\obj\Debug\net8.0-windows\refint\WinPurge.Core.dll
+D:\code\WinPurge\src\WinPurge.Core\obj\Debug\net8.0-windows\WinPurge.Core.pdb
+D:\code\WinPurge\src\WinPurge.Core\obj\Debug\net8.0-windows\ref\WinPurge.Core.dll

@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        x:Class="WinPurge.App.MainWindow"
+        Title="WinPurge"
+        Icon="/Assets/app.ico"
+        Width="980" Height="680" MinWidth="760" MinHeight="520">
+
+    <ui:NavigationView x:Name="NavView"
+                        PaneDisplayMode="Left"
+                        IsBackButtonVisible="False"
+                        SelectionChanged="OnNavSelectionChanged">
+        <ui:NavigationView.MenuItems>
+            <ui:NavigationViewItem Content="Очистка" Tag="cleanup">
+                <ui:NavigationViewItem.IconSource>
+                    <ui:SymbolIconSource Symbol="Delete" />
+                </ui:NavigationViewItem.IconSource>
+            </ui:NavigationViewItem>
+            <ui:NavigationViewItem Content="Приложения и телеметрия" Tag="debloat">
+                <ui:NavigationViewItem.IconSource>
+                    <ui:SymbolIconSource Symbol="AllApps" />
+                </ui:NavigationViewItem.IconSource>
+            </ui:NavigationViewItem>
+            <ui:NavigationViewItem Content="Автозагрузка" Tag="startup">
+                <ui:NavigationViewItem.IconSource>
+                    <ui:SymbolIconSource Symbol="Play" />
+                </ui:NavigationViewItem.IconSource>
+            </ui:NavigationViewItem>
+            <ui:NavigationViewItem Content="Параметры" Tag="settings">
+                <ui:NavigationViewItem.IconSource>
+                    <ui:SymbolIconSource Symbol="Setting" />
+                </ui:NavigationViewItem.IconSource>
+            </ui:NavigationViewItem>
+        </ui:NavigationView.MenuItems>
+
+        <ContentControl x:Name="ContentArea" Margin="20" />
+    </ui:NavigationView>
+</Window>

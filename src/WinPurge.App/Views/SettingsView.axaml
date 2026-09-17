@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="WinPurge.App.Views.SettingsView">
+
+    <ScrollViewer>
+        <StackPanel Spacing="16" Margin="4">
+
+            <TextBlock Text="Оформление" FontWeight="SemiBold" FontSize="16" />
+            <ui:SettingsExpander Header="Тема приложения" Description="Влияет только на WinPurge, не на всю систему">
+                <ui:SettingsExpander.Footer>
+                    <ComboBox Width="180"
+                              ItemsSource="{Binding ThemeOptions}"
+                              SelectedValue="{Binding Theme}"
+                              SelectedValueBinding="{Binding Value}"
+                              DisplayMemberBinding="{Binding Label}" />
+                </ui:SettingsExpander.Footer>
+            </ui:SettingsExpander>
+
+            <TextBlock Text="Поведение" FontWeight="SemiBold" FontSize="16" />
+            <ui:SettingsExpander Header="Подтверждать необратимые действия"
+                                  Description="Запрос подтверждения перед удалением приложений и очисткой Windows.old">
+                <ui:SettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding ConfirmDestructiveActions}" />
+                </ui:SettingsExpander.Footer>
+            </ui:SettingsExpander>
+
+            <ui:SettingsExpander Header="Запускать при входе в Windows"
+                                  Description="Добавляет WinPurge в автозагрузку текущего пользователя">
+                <ui:SettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding RunAtWindowsStartup}" />
+                </ui:SettingsExpander.Footer>
+            </ui:SettingsExpander>
+
+            <TextBlock Text="О программе" FontWeight="SemiBold" FontSize="16" />
+            <ui:SettingsExpander Header="WinPurge" Description="{Binding VersionLabel}" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

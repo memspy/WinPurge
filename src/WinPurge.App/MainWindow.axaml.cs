@@ -1,0 +1,55 @@
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Styling;
+using FluentAvalonia.UI.Controls;
+using WinPurge.App.ViewModels;
+using WinPurge.App.Views;
+using WinPurge.Core.Settings;
+
+namespace WinPurge.App;
+
+public partial class MainWindow : Window
+{
+    private readonly CleanupView _cleanupView = new() { DataContext = new CleanupViewModel() };
+    private readonly DebloatView _debloatView = new() { DataContext = new DebloatViewModel() };
+    private readonly StartupView _startupView = new() { DataContext = new StartupViewModel() };
+    private readonly SettingsView _settingsView;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        var settingsViewModel = new SettingsViewModel();
+        settingsViewModel.ThemeChanged += (_, theme) => ApplyTheme(theme);
+        ApplyTheme(settingsViewModel.Theme);
+        _settingsView = new SettingsView { DataContext = settingsViewModel };
+
+        ContentArea.Content = _cleanupView;
+        NavView.SelectedItem = NavView.MenuItems.OfType<NavigationViewItem>().First();
+    }
+
+    private static void ApplyTheme(ThemeMode mode)
+    {
+        if (Application.Current is not { } app) return;
+        app.RequestedThemeVariant = mode switch
+        {
+            ThemeMode.Light => ThemeVariant.Light,
+            ThemeMode.Dark => ThemeVariant.Dark,
+            _ => ThemeVariant.Default
+        };
+    }
+
+    private void OnNavSelectionChanged(object? sender, NavigationViewSelectionChangedEventArgs e)
+    {
+        var tag = (e.SelectedItem as NavigationViewItem)?.Tag as string;
+        ContentArea.Content = tag switch
+        {
+            "cleanup" => _cleanupView,
+            "debloat" => _debloatView,
+            "startup" => _startupView,
+            "settings" => _settingsView,
+            _ => _cleanupView
+        };
+    }
+}
