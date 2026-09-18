@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using WinPurge.Core.Debloat;
+using WinPurge.Core.Localization;
 
 namespace WinPurge.App.ViewModels;
 
@@ -13,7 +14,11 @@ public partial class DebloatToggleItemViewModel : ObservableObject
     public string Name => Action.Name;
     public string Description => Action.Description;
 
-    public DebloatToggleItemViewModel(IDebloatAction action) => Action = action;
+    public DebloatToggleItemViewModel(IDebloatAction action)
+    {
+        Action = action;
+        LocalizationManager.LanguageChanged += () => OnPropertyChanged((string?)null);
+    }
 
     public async Task RefreshAsync()
     {

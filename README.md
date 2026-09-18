@@ -42,6 +42,48 @@
 уже без внешних зависимостей `.dll`. Для обычной сборки без публикации достаточно `dotnet build` —
 exe появится в `bin\Debug\net8.0-windows\WinPurge.exe`.
 
+## Localization
+
+English is the default/fallback language. On first launch the app detects the Windows UI
+language and switches automatically if it's one of the supported ones; otherwise it stays in
+English. The language can also be changed anytime in Settings — it applies instantly, no restart.
+
+Supported: English, Russian, Chinese, Spanish, French, German.
+
+All user-facing text lives in `WinPurge.Core/Localization/Translations.*.cs` (one file per
+language, ~180 keys each) as plain `Dictionary<string, string>` entries — no resx, no build-time
+codegen. `LocalizationManager.T("some.key")` resolves a key against the current language, falling
+back to English if a key is somehow missing. Every `Name`/`Description` on a cleanup category or
+debloat action, and every label in the UI, goes through this lookup rather than a hardcoded
+string, so nothing is frozen in whatever language was active when the object was constructed.
+
+To add a new language: add a case to `AppLanguage`, add a `Translations.<Lang>.cs` file with all
+~180 keys, register it in `Translations.cs`'s `Data` dictionary, and add it to `SettingsViewModel.LanguageOptions`
+with its native name.
+
+## Установщик (Inno Setup)
+
+Требуется бесплатный [Inno Setup 6](https://jrsoftware.org/isdl.php) (нужен именно ISCC.exe —
+командная строка компилятора, входит в стандартную установку).
+
+Одной командой из PowerShell:
+
+    powershell -ExecutionPolicy Bypass -File installer\Build-Installer.ps1
+
+Скрипт сам сделает `dotnet publish` (self-contained win-x64) и соберёт `installer\Output\WinPurgeSetup.exe`.
+Установщик ставит программу в Program Files, создаёт ярлыки в меню Пуск и (опционально) на рабочем столе,
+просит права администратора при запуске (как и сама программа) и добавляет штатный "Удалить программу"
+в панель управления Windows.
+
+Если хочешь собрать вручную — те же два шага по отдельности:
+
+    dotnet publish src\WinPurge.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+    "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\WinPurge.iss
+
+Установщик не трогает автозапуск WinPurge при входе в Windows — это переключатель в самом
+приложении (раздел «Параметры»). Если включал его и потом удаляешь программу, сначала выключи
+тумблер в Параметрах, иначе в реестре останется ссылка на уже стёртый .exe.
+
 ## Известные места, требующие проверки при сборке
 
 - `SelectedValueBinding`/`DisplayMemberBinding` у `ComboBox` в `SettingsView.axaml` — API

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WinPurge.App.Services;
 using WinPurge.Core.Debloat;
+using WinPurge.Core.Localization;
 using WinPurge.Core.Settings;
 
 namespace WinPurge.App.ViewModels;
@@ -17,8 +18,17 @@ public partial class DebloatViewModel : ObservableObject
     public ObservableCollection<DebloatToggleItemViewModel> SystemTweaks { get; }
 
     [ObservableProperty] private bool _isBusy;
-    [ObservableProperty] private string _statusMessage = "Нажмите «Проверить состояние»";
+    [ObservableProperty] private string _statusMessage = LocalizationManager.T("debloat.status.default");
     [ObservableProperty] private double _progress;
+
+    public string CheckButtonLabel => LocalizationManager.T("debloat.button.check");
+    public string RemoveAppsButtonLabel => LocalizationManager.T("debloat.button.remove-apps");
+    public string AppsSectionLabel => LocalizationManager.T("debloat.section.apps");
+    public string PrivacySectionLabel => LocalizationManager.T("debloat.section.privacy");
+    public string ExplorerSectionLabel => LocalizationManager.T("debloat.section.explorer");
+    public string TaskbarSectionLabel => LocalizationManager.T("debloat.section.taskbar");
+    public string StartMenuSectionLabel => LocalizationManager.T("debloat.section.start-menu");
+    public string SystemSectionLabel => LocalizationManager.T("debloat.section.system");
 
     public DebloatViewModel()
     {
@@ -30,6 +40,8 @@ public partial class DebloatViewModel : ObservableObject
         TaskbarTweaks = BuildToggleGroup(DebloatCategory.Taskbar);
         StartMenuTweaks = BuildToggleGroup(DebloatCategory.StartMenu);
         SystemTweaks = BuildToggleGroup(DebloatCategory.System);
+
+        LocalizationManager.LanguageChanged += () => OnPropertyChanged((string?)null);
     }
 
     private static ObservableCollection<DebloatToggleItemViewModel> BuildToggleGroup(DebloatCategory category) =>
@@ -44,7 +56,7 @@ public partial class DebloatViewModel : ObservableObject
     private async Task RefreshAsync()
     {
         IsBusy = true;
-        StatusMessage = "Проверка состояния...";
+        StatusMessage = LocalizationManager.T("debloat.status.checking");
         Progress = 0;
 
         var total = Apps.Count + ToggleGroups.Sum(g => g.Count);
@@ -67,7 +79,7 @@ public partial class DebloatViewModel : ObservableObject
             }
         }
 
-        StatusMessage = "Готово";
+        StatusMessage = LocalizationManager.T("debloat.status.done");
         IsBusy = false;
     }
 
@@ -80,8 +92,8 @@ public partial class DebloatViewModel : ObservableObject
         if (AppSettingsProvider.Current.ConfirmDestructiveActions)
         {
             var confirmed = await ConfirmationDialog.ShowAsync(
-                "Удалить приложения?",
-                $"Будет удалено приложений: {toRemove.Count}. Вернуть их можно только переустановкой из Microsoft Store.");
+                LocalizationManager.T("debloat.confirm.title"),
+                string.Format(LocalizationManager.T("debloat.confirm.message"), toRemove.Count));
             if (!confirmed) return;
         }
 
@@ -91,13 +103,13 @@ public partial class DebloatViewModel : ObservableObject
 
         foreach (var app in toRemove)
         {
-            StatusMessage = $"Удаление: {app.Name}...";
+            StatusMessage = string.Format(LocalizationManager.T("debloat.status.removing"), app.Name);
             await app.RemoveAsync();
             done++;
             Progress = (double)done / toRemove.Count;
         }
 
-        StatusMessage = "Готово";
+        StatusMessage = LocalizationManager.T("debloat.status.done");
         IsBusy = false;
     }
 }

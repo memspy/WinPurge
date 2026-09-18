@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using WinPurge.Core.Localization;
 using WinPurge.Core.Startup;
 
 namespace WinPurge.App.ViewModels;
@@ -12,15 +13,23 @@ public partial class StartupViewModel : ObservableObject
     public ObservableCollection<StartupItemViewModel> Items { get; } = new();
 
     [ObservableProperty] private bool _isBusy;
-    [ObservableProperty] private string _statusMessage = "Нажмите «Обновить список»";
+    [ObservableProperty] private string _statusMessage = LocalizationManager.T("startup.status.default");
 
-    public StartupViewModel() => _ = RefreshAsync();
+    public string RefreshButtonLabel => LocalizationManager.T("startup.button.refresh");
+
+    public StartupViewModel()
+    {
+        LocalizationManager.LanguageChanged += OnLanguageChanged;
+        _ = RefreshAsync();
+    }
+
+    private void OnLanguageChanged() => OnPropertyChanged((string?)null);
 
     [RelayCommand]
     private async Task RefreshAsync()
     {
         IsBusy = true;
-        StatusMessage = "Загрузка списка автозагрузки...";
+        StatusMessage = LocalizationManager.T("startup.status.loading");
 
         foreach (var old in Items) old.Removed -= OnItemRemoved;
         Items.Clear();
@@ -33,7 +42,7 @@ public partial class StartupViewModel : ObservableObject
             Items.Add(vm);
         }
 
-        StatusMessage = $"Найдено записей: {Items.Count}";
+        StatusMessage = string.Format(LocalizationManager.T("startup.status.found"), Items.Count);
         IsBusy = false;
     }
 

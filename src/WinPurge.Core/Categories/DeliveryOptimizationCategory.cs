@@ -1,10 +1,12 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Categories;
 
 public sealed class DeliveryOptimizationCategory : JunkCategoryBase
 {
     public override string Id => "delivery-optimization";
-    public override string Name => "Кэш доставки обновлений";
-    public override string Description => "Delivery Optimization — фрагменты обновлений и приложений, скачанные для раздачи по сети";
+    public override string Name => LocalizationManager.T("category.delivery-optimization.name");
+    public override string Description => LocalizationManager.T("category.delivery-optimization.description");
     public override JunkRisk Risk => JunkRisk.Safe;
     public override bool RequiresAdmin => true;
 

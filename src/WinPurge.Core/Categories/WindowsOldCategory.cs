@@ -1,10 +1,12 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Categories;
 
 public sealed class WindowsOldCategory : JunkCategoryBase
 {
     public override string Id => "windows-old";
-    public override string Name => "Windows.old и файлы обновления версии";
-    public override string Description => "После очистки откат к предыдущей версии Windows станет невозможен";
+    public override string Name => LocalizationManager.T("category.windows-old.name");
+    public override string Description => LocalizationManager.T("category.windows-old.description");
     public override JunkRisk Risk => JunkRisk.Advanced;
     public override bool RequiresAdmin => true;
     public override bool RecommendedByDefault => false;

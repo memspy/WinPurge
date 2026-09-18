@@ -1,10 +1,12 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Categories;
 
 public sealed class BrowserCacheCategory : JunkCategoryBase
 {
     public override string Id => "browser-cache";
-    public override string Name => "Кэш браузеров";
-    public override string Description => "Кэш Edge, Chrome и Firefox. Закройте браузеры перед очисткой — иначе часть файлов будет пропущена";
+    public override string Name => LocalizationManager.T("category.browser-cache.name");
+    public override string Description => LocalizationManager.T("category.browser-cache.description");
     public override JunkRisk Risk => JunkRisk.Caution;
 
     protected override IEnumerable<(string, string, bool)> GetTargets()

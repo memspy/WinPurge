@@ -4,9 +4,7 @@ public static class ServiceCatalog
 {
     public static IReadOnlyList<IDebloatAction> All { get; } = new List<IDebloatAction>
     {
-        new ServiceDisableAction("DiagTrack", "Connected User Experiences and Telemetry",
-            "Основная служба сбора телеметрии Windows"),
-        new ServiceDisableAction("dmwappushservice", "WAP Push Message Routing",
-            "Используется для доставки push-уведомлений диагностики"),
+        new ServiceDisableAction("DiagTrack", "service.diagtrack.name", "service.diagtrack.description"),
+        new ServiceDisableAction("dmwappushservice", "service.dmwappush.name", "service.dmwappush.description"),
     };
 }

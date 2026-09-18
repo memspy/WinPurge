@@ -1,22 +1,24 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Debloat;
 
 public sealed class AppxPackageAction : IDebloatAction
 {
     private readonly string _packageName;
+    private readonly string _nameKey;
 
     public string Id => $"appx-{_packageName}";
-    public string Name { get; }
-    public string Description { get; }
+    public string Name => LocalizationManager.T(_nameKey);
+    public string Description => _packageName;
     public DebloatCategory Category => DebloatCategory.Apps;
     public bool RequiresAdmin => true;
     public bool IsReversible => false;
     public bool RecommendedByDefault { get; }
 
-    public AppxPackageAction(string packageName, string displayName, bool recommendedByDefault = true)
+    public AppxPackageAction(string packageName, string nameKey, bool recommendedByDefault = true)
     {
         _packageName = packageName;
-        Name = displayName;
-        Description = packageName;
+        _nameKey = nameKey;
         RecommendedByDefault = recommendedByDefault;
     }
 

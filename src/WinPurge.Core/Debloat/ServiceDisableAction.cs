@@ -1,22 +1,26 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Debloat;
 
 public sealed class ServiceDisableAction : IDebloatAction
 {
     private readonly string _serviceName;
+    private readonly string _nameKey;
+    private readonly string _descriptionKey;
 
     public string Id => $"service-{_serviceName}";
-    public string Name { get; }
-    public string Description { get; }
+    public string Name => LocalizationManager.T(_nameKey);
+    public string Description => LocalizationManager.T(_descriptionKey);
     public DebloatCategory Category => DebloatCategory.Privacy;
     public bool RequiresAdmin => true;
     public bool IsReversible => true;
     public bool RecommendedByDefault { get; }
 
-    public ServiceDisableAction(string serviceName, string name, string description, bool recommendedByDefault = true)
+    public ServiceDisableAction(string serviceName, string nameKey, string descriptionKey, bool recommendedByDefault = true)
     {
         _serviceName = serviceName;
-        Name = name;
-        Description = description;
+        _nameKey = nameKey;
+        _descriptionKey = descriptionKey;
         RecommendedByDefault = recommendedByDefault;
     }
 

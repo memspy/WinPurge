@@ -1,4 +1,5 @@
 using FluentAvalonia.UI.Controls;
+using WinPurge.Core.Localization;
 
 namespace WinPurge.App.Services;
 
@@ -10,8 +11,8 @@ public static class ConfirmationDialog
         {
             Title = title,
             Content = message,
-            PrimaryButtonText = "Продолжить",
-            CloseButtonText = "Отмена",
+            PrimaryButtonText = LocalizationManager.T("common.button.continue"),
+            CloseButtonText = LocalizationManager.T("common.button.cancel"),
             DefaultButton = ContentDialogButton.Close
         };
 

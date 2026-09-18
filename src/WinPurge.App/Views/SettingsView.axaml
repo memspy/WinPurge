@@ -6,8 +6,8 @@
     <ScrollViewer>
         <StackPanel Spacing="16" Margin="4">
 
-            <TextBlock Text="Оформление" FontWeight="SemiBold" FontSize="16" />
-            <ui:SettingsExpander Header="Тема приложения" Description="Влияет только на WinPurge, не на всю систему">
+            <TextBlock Text="{Binding AppearanceSectionLabel}" FontWeight="SemiBold" FontSize="16" />
+            <ui:SettingsExpander Header="{Binding ThemeHeaderLabel}" Description="{Binding ThemeDescriptionLabel}">
                 <ui:SettingsExpander.Footer>
                     <ComboBox Width="180"
                               ItemsSource="{Binding ThemeOptions}"
@@ -17,22 +17,30 @@
                 </ui:SettingsExpander.Footer>
             </ui:SettingsExpander>
 
-            <TextBlock Text="Поведение" FontWeight="SemiBold" FontSize="16" />
-            <ui:SettingsExpander Header="Подтверждать необратимые действия"
-                                  Description="Запрос подтверждения перед удалением приложений и очисткой Windows.old">
+            <ui:SettingsExpander Header="{Binding LanguageHeaderLabel}" Description="{Binding LanguageDescriptionLabel}">
+                <ui:SettingsExpander.Footer>
+                    <ComboBox Width="180"
+                              ItemsSource="{Binding LanguageOptions}"
+                              SelectedValue="{Binding Language}"
+                              SelectedValueBinding="{Binding Value}"
+                              DisplayMemberBinding="{Binding Label}" />
+                </ui:SettingsExpander.Footer>
+            </ui:SettingsExpander>
+
+            <TextBlock Text="{Binding BehaviorSectionLabel}" FontWeight="SemiBold" FontSize="16" />
+            <ui:SettingsExpander Header="{Binding ConfirmHeaderLabel}" Description="{Binding ConfirmDescriptionLabel}">
                 <ui:SettingsExpander.Footer>
                     <ToggleSwitch IsChecked="{Binding ConfirmDestructiveActions}" />
                 </ui:SettingsExpander.Footer>
             </ui:SettingsExpander>
 
-            <ui:SettingsExpander Header="Запускать при входе в Windows"
-                                  Description="Добавляет WinPurge в автозагрузку текущего пользователя">
+            <ui:SettingsExpander Header="{Binding StartupHeaderLabel}" Description="{Binding StartupDescriptionLabel}">
                 <ui:SettingsExpander.Footer>
                     <ToggleSwitch IsChecked="{Binding RunAtWindowsStartup}" />
                 </ui:SettingsExpander.Footer>
             </ui:SettingsExpander>
 
-            <TextBlock Text="О программе" FontWeight="SemiBold" FontSize="16" />
+            <TextBlock Text="{Binding AboutSectionLabel}" FontWeight="SemiBold" FontSize="16" />
             <ui:SettingsExpander Header="WinPurge" Description="{Binding VersionLabel}" />
 
         </StackPanel>

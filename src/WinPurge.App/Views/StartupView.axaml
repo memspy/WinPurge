@@ -12,7 +12,7 @@
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Grid.Column="0" Text="{Binding StatusMessage}"
                                    VerticalAlignment="Center" Opacity="0.8" />
-                        <Button Grid.Column="1" Content="Обновить список"
+                        <Button Grid.Column="1" Content="{Binding RefreshButtonLabel}"
                                 Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" />
                     </Grid>
                     <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
@@ -28,7 +28,7 @@
                                     <TextBlock Text="{Binding SourceLabel}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding ScopeLabel}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
                                     <ToggleSwitch IsChecked="{Binding IsOn}" IsEnabled="{Binding !IsBusy}" />
-                                    <Button Content="Удалить" Command="{Binding RemoveCommand}" IsEnabled="{Binding !IsBusy}" />
+                                    <Button Content="{Binding RemoveButtonLabel}" Command="{Binding RemoveCommand}" IsEnabled="{Binding !IsBusy}" />
                                 </StackPanel>
                             </ui:SettingsExpander.Footer>
                         </ui:SettingsExpander>

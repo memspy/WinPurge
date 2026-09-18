@@ -1,10 +1,10 @@
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
 using FluentAvalonia.UI.Controls;
 using WinPurge.App.ViewModels;
 using WinPurge.App.Views;
+using WinPurge.Core.Localization;
 using WinPurge.Core.Settings;
 
 namespace WinPurge.App;
@@ -25,8 +25,19 @@ public partial class MainWindow : Window
         ApplyTheme(settingsViewModel.Theme);
         _settingsView = new SettingsView { DataContext = settingsViewModel };
 
+        RefreshNavLabels();
+        LocalizationManager.LanguageChanged += RefreshNavLabels;
+
         ContentArea.Content = _cleanupView;
-        NavView.SelectedItem = NavView.MenuItems.OfType<NavigationViewItem>().First();
+        NavView.SelectedItem = NavCleanup;
+    }
+
+    private void RefreshNavLabels()
+    {
+        NavCleanup.Content = LocalizationManager.T("nav.cleanup");
+        NavDebloat.Content = LocalizationManager.T("nav.debloat");
+        NavStartup.Content = LocalizationManager.T("nav.startup");
+        NavSettings.Content = LocalizationManager.T("nav.settings");
     }
 
     private static void ApplyTheme(ThemeMode mode)

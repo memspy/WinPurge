@@ -11,13 +11,12 @@
                 <StackPanel Spacing="10">
                     <Grid ColumnDefinitions="*,Auto,Auto">
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="{Binding TotalSelectedLabel, StringFormat='Будет освобождено: {0}'}"
-                                       FontWeight="SemiBold" FontSize="16" />
+                            <TextBlock Text="{Binding TotalSelectedLabel}" FontWeight="SemiBold" FontSize="16" />
                             <TextBlock Text="{Binding StatusMessage}" Opacity="0.7" FontSize="12" Margin="0,4,0,0" />
                         </StackPanel>
-                        <Button Grid.Column="1" Content="Проверить" Margin="0,0,8,0"
+                        <Button Grid.Column="1" Content="{Binding ScanButtonLabel}" Margin="0,0,8,0"
                                 Command="{Binding ScanCommand}" IsEnabled="{Binding !IsBusy}" />
-                        <Button Grid.Column="2" Content="Очистить выбранное" Classes="accent"
+                        <Button Grid.Column="2" Content="{Binding CleanButtonLabel}" Classes="accent"
                                 Command="{Binding CleanCommand}" IsEnabled="{Binding !IsBusy}" />
                     </Grid>
                     <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="1"

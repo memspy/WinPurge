@@ -1,22 +1,24 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Debloat;
 
 public sealed class ScheduledTaskAction : IDebloatAction
 {
     private readonly string _taskPath;
+    private readonly string _nameKey;
 
     public string Id => $"task-{_taskPath}";
-    public string Name { get; }
-    public string Description { get; }
+    public string Name => LocalizationManager.T(_nameKey);
+    public string Description => _taskPath;
     public DebloatCategory Category => DebloatCategory.Privacy;
     public bool RequiresAdmin => true;
     public bool IsReversible => true;
     public bool RecommendedByDefault => true;
 
-    public ScheduledTaskAction(string taskPath, string name)
+    public ScheduledTaskAction(string taskPath, string nameKey)
     {
         _taskPath = taskPath;
-        Name = name;
-        Description = taskPath;
+        _nameKey = nameKey;
     }
 
     public async Task<bool> IsAppliedAsync()

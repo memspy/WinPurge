@@ -1,10 +1,12 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Categories;
 
 public sealed class LogFilesCategory : JunkCategoryBase
 {
     public override string Id => "log-files";
-    public override string Name => "Журналы CBS и DISM";
-    public override string Description => "Логи установки компонентов Windows — не нужны, если вы не расследуете конкретную проблему прямо сейчас";
+    public override string Name => LocalizationManager.T("category.log-files.name");
+    public override string Description => LocalizationManager.T("category.log-files.description");
     public override JunkRisk Risk => JunkRisk.Caution;
     public override bool RequiresAdmin => true;
 

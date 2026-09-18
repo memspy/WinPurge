@@ -1,10 +1,12 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Categories;
 
 public sealed class ErrorReportingCategory : JunkCategoryBase
 {
     public override string Id => "error-reporting";
-    public override string Name => "Отчёты об ошибках Windows";
-    public override string Description => "Архив и очередь Windows Error Reporting, дампы приложений (%LocalAppData%\\CrashDumps)";
+    public override string Name => LocalizationManager.T("category.error-reporting.name");
+    public override string Description => LocalizationManager.T("category.error-reporting.description");
     public override JunkRisk Risk => JunkRisk.Safe;
     public override bool RequiresAdmin => true;
 

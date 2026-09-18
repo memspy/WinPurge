@@ -1,10 +1,12 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Categories;
 
 public sealed class DnsCacheCategory : IJunkCategory
 {
     public string Id => "dns-cache";
-    public string Name => "Кэш DNS";
-    public string Description => "Сброс кэша DNS-резолвера (ipconfig /flushdns). Размер не показывается — это не файлы на диске";
+    public string Name => LocalizationManager.T("category.dns-cache.name");
+    public string Description => LocalizationManager.T("category.dns-cache.description");
     public JunkRisk Risk => JunkRisk.Safe;
     public bool RequiresAdmin => false;
     public bool RecommendedByDefault => false;

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WinPurge.App.Services;
 using WinPurge.Core;
+using WinPurge.Core.Localization;
 using WinPurge.Core.Settings;
 
 namespace WinPurge.App.ViewModels;
@@ -12,11 +13,13 @@ public partial class CleanupViewModel : ObservableObject
     public ObservableCollection<CategoryItemViewModel> Categories { get; }
 
     [ObservableProperty] private bool _isBusy;
-    [ObservableProperty] private string _statusMessage = "Нажмите «Проверить», чтобы найти мусор";
+    [ObservableProperty] private string _statusMessage = LocalizationManager.T("cleanup.status.default");
     [ObservableProperty] private long _totalSelectedBytes;
     [ObservableProperty] private double _progress;
 
-    public string TotalSelectedLabel => CategoryItemViewModel.FormatSize(TotalSelectedBytes);
+    public string TotalSelectedLabel => string.Format(LocalizationManager.T("cleanup.total-selected"), CategoryItemViewModel.FormatSize(TotalSelectedBytes));
+    public string ScanButtonLabel => LocalizationManager.T("cleanup.button.scan");
+    public string CleanButtonLabel => LocalizationManager.T("cleanup.button.clean");
 
     public CleanupViewModel()
     {
@@ -31,6 +34,14 @@ public partial class CleanupViewModel : ObservableObject
                     RecalculateTotal();
             };
         }
+
+        LocalizationManager.LanguageChanged += OnLanguageChanged;
+    }
+
+    private void OnLanguageChanged()
+    {
+        OnPropertyChanged((string?)null);
+        OnPropertyChanged(nameof(TotalSelectedLabel));
     }
 
     private void RecalculateTotal()
@@ -43,7 +54,7 @@ public partial class CleanupViewModel : ObservableObject
     private async Task ScanAsync()
     {
         IsBusy = true;
-        StatusMessage = "Проверка...";
+        StatusMessage = LocalizationManager.T("cleanup.status.scanning");
         Progress = 0;
 
         var total = Categories.Count;
@@ -57,11 +68,13 @@ public partial class CleanupViewModel : ObservableObject
                 var info = await item.Category.ScanAsync();
                 item.SizeBytes = info.SizeBytes;
                 item.ItemCount = info.ItemCount;
-                item.Status = info.SizeBytes > 0 ? "Найден мусор" : "Чисто";
+                item.Status = info.SizeBytes > 0
+                    ? LocalizationManager.T("cleanup.status.junk-found")
+                    : LocalizationManager.T("cleanup.status.clean");
             }
             catch (Exception ex)
             {
-                item.Status = $"Ошибка: {ex.Message}";
+                item.Status = string.Format(LocalizationManager.T("cleanup.status.error"), ex.Message);
             }
             finally
             {
@@ -72,7 +85,7 @@ public partial class CleanupViewModel : ObservableObject
         }
 
         RecalculateTotal();
-        StatusMessage = "Проверка завершена";
+        StatusMessage = LocalizationManager.T("cleanup.status.scan-done");
         IsBusy = false;
     }
 
@@ -86,8 +99,8 @@ public partial class CleanupViewModel : ObservableObject
             toClean.Any(c => c.Category.Risk == JunkRisk.Advanced))
         {
             var confirmed = await ConfirmationDialog.ShowAsync(
-                "Подтвердите очистку",
-                "В выбранных категориях есть необратимые действия (например, Windows.old — без возможности откатиться на прошлую версию Windows). Продолжить?");
+                LocalizationManager.T("cleanup.confirm.title"),
+                LocalizationManager.T("cleanup.confirm.message"));
             if (!confirmed) return;
         }
 
@@ -98,7 +111,7 @@ public partial class CleanupViewModel : ObservableObject
 
         foreach (var item in toClean)
         {
-            StatusMessage = $"Очистка: {item.Name}...";
+            StatusMessage = string.Format(LocalizationManager.T("cleanup.status.cleaning"), item.Name);
             try
             {
                 var result = await item.Category.CleanAsync();
@@ -106,12 +119,12 @@ public partial class CleanupViewModel : ObservableObject
                 item.SizeBytes = 0;
                 item.ItemCount = 0;
                 item.Status = result.SkippedCount > 0
-                    ? $"Очищено, пропущено файлов: {result.SkippedCount}"
-                    : "Очищено";
+                    ? string.Format(LocalizationManager.T("cleanup.status.cleaned-skipped"), result.SkippedCount)
+                    : LocalizationManager.T("cleanup.status.cleaned");
             }
             catch (Exception ex)
             {
-                item.Status = $"Ошибка: {ex.Message}";
+                item.Status = string.Format(LocalizationManager.T("cleanup.status.error"), ex.Message);
             }
             finally
             {
@@ -121,7 +134,7 @@ public partial class CleanupViewModel : ObservableObject
         }
 
         RecalculateTotal();
-        StatusMessage = $"Освобождено: {CategoryItemViewModel.FormatSize(freedTotal)}";
+        StatusMessage = string.Format(LocalizationManager.T("cleanup.status.freed"), CategoryItemViewModel.FormatSize(freedTotal));
         IsBusy = false;
     }
 }

@@ -1,12 +1,13 @@
 using System.Runtime.InteropServices;
+using WinPurge.Core.Localization;
 
 namespace WinPurge.Core.Categories;
 
 public sealed class RecycleBinCategory : IJunkCategory
 {
     public string Id => "recycle-bin";
-    public string Name => "Корзина";
-    public string Description => "Файлы в Корзине на всех дисках";
+    public string Name => LocalizationManager.T("category.recycle-bin.name");
+    public string Description => LocalizationManager.T("category.recycle-bin.description");
     public JunkRisk Risk => JunkRisk.Caution;
     public bool RequiresAdmin => false;
     public bool RecommendedByDefault => false;
@@ -47,7 +48,7 @@ public sealed class RecycleBinCategory : IJunkCategory
         if (hr == 0 || hr == unchecked((int)0x8000FFFF))
             result.FreedBytes = before;
         else
-            result.Errors.Add($"SHEmptyRecycleBin вернул HRESULT 0x{hr:X8}");
+            result.Errors.Add(string.Format(LocalizationManager.T("error.recycle-bin.hresult"), hr));
 
         return Task.FromResult(result);
     }

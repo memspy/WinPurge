@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using WinPurge.Core.Localization;
 
 namespace WinPurge.Core.Debloat;
 
@@ -8,8 +9,8 @@ public sealed class ClassicContextMenuAction : IDebloatAction
     private const string InprocKey = ClsidKey + @"\InprocServer32";
 
     public string Id => "explorer-classic-context-menu";
-    public string Name => "Классическое контекстное меню";
-    public string Description => "Возвращает полное меню правой кнопки мыши вместо укороченного меню Windows 11";
+    public string Name => LocalizationManager.T("tweak.explorer-classic-context-menu.name");
+    public string Description => LocalizationManager.T("tweak.explorer-classic-context-menu.description");
     public DebloatCategory Category => DebloatCategory.Explorer;
     public bool RequiresAdmin => false;
     public bool IsReversible => true;

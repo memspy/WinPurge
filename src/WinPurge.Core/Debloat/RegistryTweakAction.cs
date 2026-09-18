@@ -1,25 +1,28 @@
 using Microsoft.Win32;
+using WinPurge.Core.Localization;
 
 namespace WinPurge.Core.Debloat;
 
 public sealed class RegistryTweakAction : IDebloatAction
 {
     private readonly RegistryTweakSpec[] _specs;
+    private readonly string _nameKey;
+    private readonly string _descriptionKey;
 
     public string Id { get; }
-    public string Name { get; }
-    public string Description { get; }
+    public string Name => LocalizationManager.T(_nameKey);
+    public string Description => LocalizationManager.T(_descriptionKey);
     public DebloatCategory Category { get; }
     public bool RequiresAdmin { get; }
     public bool IsReversible => true;
     public bool RecommendedByDefault { get; }
 
-    public RegistryTweakAction(string id, string name, string description, DebloatCategory category,
+    public RegistryTweakAction(string id, string nameKey, string descriptionKey, DebloatCategory category,
         bool requiresAdmin, bool recommendedByDefault, params RegistryTweakSpec[] specs)
     {
         Id = id;
-        Name = name;
-        Description = description;
+        _nameKey = nameKey;
+        _descriptionKey = descriptionKey;
         Category = category;
         RequiresAdmin = requiresAdmin;
         RecommendedByDefault = recommendedByDefault;

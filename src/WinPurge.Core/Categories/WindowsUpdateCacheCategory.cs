@@ -1,10 +1,12 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Categories;
 
 public sealed class WindowsUpdateCacheCategory : JunkCategoryBase
 {
     public override string Id => "wu-cache";
-    public override string Name => "Кэш Центра обновления Windows";
-    public override string Description => "Скачанные, но уже установленные файлы обновлений";
+    public override string Name => LocalizationManager.T("category.wu-cache.name");
+    public override string Description => LocalizationManager.T("category.wu-cache.description");
     public override JunkRisk Risk => JunkRisk.Safe;
     public override bool RequiresAdmin => true;
 

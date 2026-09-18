@@ -1,10 +1,12 @@
+using WinPurge.Core.Localization;
+
 namespace WinPurge.Core.Categories;
 
 public sealed class FontCacheCategory : JunkCategoryBase
 {
     public override string Id => "font-cache";
-    public override string Name => "Кэш шрифтов";
-    public override string Description => "Пересобирается автоматически при следующем входе в систему";
+    public override string Name => LocalizationManager.T("category.font-cache.name");
+    public override string Description => LocalizationManager.T("category.font-cache.description");
     public override JunkRisk Risk => JunkRisk.Caution;
     public override bool RequiresAdmin => true;
 
