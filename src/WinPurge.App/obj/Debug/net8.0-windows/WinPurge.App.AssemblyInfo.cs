@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WinPurge")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+27064a0b760d88a83982aae01c7f9752670eb354")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4c723da72887b3308561520a4cb62e550def6095")]
 [assembly: System.Reflection.AssemblyProductAttribute("WinPurge")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WinPurge")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
