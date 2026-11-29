@@ -186,5 +186,11 @@ public static partial class Translations
         ["tweak.taskbar-hide-task-view.name"] = "隐藏任务视图按钮",
         ["tweak.taskbar-hide-widgets.description"] = "从任务栏中移除小组件按钮",
         ["tweak.taskbar-hide-widgets.name"] = "隐藏小组件图标",
+        ["debloat.app.installed"] = "已安装",
+        ["debloat.status.summary"] = "检查完成：已安装应用 {0} 个，已启用设置 {1} 项",
+        ["cleanup.status.scan-summary"] = "扫描完成：发现 {0}",
+        ["cleanup.button.stop"] = "停止",
+        ["cleanup.status.stopped"] = "扫描已停止",
+        ["common.status.error"] = "错误：{0}",
     };
 }

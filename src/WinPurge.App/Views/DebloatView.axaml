@@ -1,68 +1,84 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="using:FluentAvalonia.UI.Controls"
-             xmlns:vm="using:WinPurge.App.ViewModels"
+             xmlns:c="using:WinPurge.App.Controls"
              x:Class="WinPurge.App.Views.DebloatView">
-
-    <UserControl.Resources>
-        <DataTemplate x:Key="ToggleItemTemplate">
-            <ui:SettingsExpander Header="{Binding Name}" Description="{Binding Description}">
-                <ui:SettingsExpander.Footer>
-                    <ToggleSwitch IsChecked="{Binding IsOn}" IsEnabled="{Binding !IsBusy}" />
-                </ui:SettingsExpander.Footer>
-            </ui:SettingsExpander>
-        </DataTemplate>
-
-        <DataTemplate x:Key="AppItemTemplate">
-            <ui:SettingsExpander Header="{Binding Name}">
-                <ui:SettingsExpander.Footer>
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding RemovedLabel}" Opacity="0.6" IsVisible="{Binding !IsInstalled}" />
-                        <CheckBox IsChecked="{Binding IsSelected}" IsVisible="{Binding IsInstalled}"
-                                  IsEnabled="{Binding !IsBusy}" />
-                    </StackPanel>
-                </ui:SettingsExpander.Footer>
-            </ui:SettingsExpander>
-        </DataTemplate>
-    </UserControl.Resources>
-
     <ScrollViewer>
-        <StackPanel Spacing="20" Margin="4">
+        <StackPanel Spacing="24" Margin="0,0,24,32">
 
-            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                    CornerRadius="8" Padding="16">
-                <StackPanel Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBlock Grid.Column="0" Text="{Binding StatusMessage}"
-                                   VerticalAlignment="Center" Opacity="0.8" />
-                        <Button Grid.Column="1" Content="{Binding CheckButtonLabel}" Margin="0,0,8,0"
-                                Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" />
-                        <Button Grid.Column="2" Content="{Binding RemoveAppsButtonLabel}" Classes="accent"
-                                Command="{Binding RemoveSelectedAppsCommand}" IsEnabled="{Binding !IsBusy}" />
-                    </Grid>
-                    <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="1"
-                                 IsVisible="{Binding IsBusy}" Height="3" />
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="page-title" Text="{Binding PageTitle}" />
+                        <TextBlock Classes="caption" Text="{Binding StatusMessage}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                        <Button Content="{Binding CheckButtonLabel}"
+                                Command="{Binding CheckCommand}"
+                                IsEnabled="{Binding !IsBusy}" />
+                        <Button Content="{Binding RemoveAppsButtonLabel}" Classes="accent"
+                                Command="{Binding RemoveSelectedAppsCommand}"
+                                IsEnabled="{Binding !IsBusy}" />
+                    </StackPanel>
+                </Grid>
+                <ProgressBar Classes="slim" Classes.active="{Binding IsBusy}"
+                             Minimum="0" Maximum="1"
+                             Value="{Binding Progress}"
+                             IsIndeterminate="{Binding IsProgressIndeterminate}" />
+            </StackPanel>
+
+            <StackPanel Spacing="24" Classes="fade" Classes.busy="{Binding IsBusy}"
+                        IsHitTestVisible="{Binding !IsBusy}">
+
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="section" Text="{Binding AppsSectionLabel}" />
+                    <ItemsControl Classes="list" ItemsSource="{Binding Apps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <c:SettingRow Classes="fade" Classes.busy="{Binding IsBusy}"
+                                              Title="{Binding Name}" MinHeight="52">
+                                    <c:SettingRow.Leading>
+                                        <CheckBox Classes="bare" IsChecked="{Binding IsSelected}"
+                                                  IsEnabled="{Binding CanSelect}" />
+                                    </c:SettingRow.Leading>
+                                    <Border Classes="pill" Classes.safe="{Binding IsRemoved}"
+                                            IsVisible="{Binding IsStateKnown}">
+                                        <TextBlock Text="{Binding StateLabel}" />
+                                    </Border>
+                                </c:SettingRow>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
-            </Border>
 
-            <TextBlock Text="{Binding AppsSectionLabel}" FontWeight="SemiBold" FontSize="16" />
-            <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource AppItemTemplate}" />
+                <ItemsControl ItemsSource="{Binding Sections}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="24" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="section" Text="{Binding Title}" />
+                                <ItemsControl Classes="list" ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <c:SettingRow Classes="fade" Classes.busy="{Binding IsBusy}"
+                                                          Title="{Binding Name}"
+                                                          Description="{Binding Description}">
+                                                <ToggleSwitch Classes="bare"
+                                                              IsChecked="{Binding IsOn}"
+                                                              IsEnabled="{Binding !IsBusy}" />
+                                            </c:SettingRow>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
-            <TextBlock Text="{Binding PrivacySectionLabel}" FontWeight="SemiBold" FontSize="16" />
-            <ItemsControl ItemsSource="{Binding PrivacyTweaks}" ItemTemplate="{StaticResource ToggleItemTemplate}" />
-
-            <TextBlock Text="{Binding ExplorerSectionLabel}" FontWeight="SemiBold" FontSize="16" />
-            <ItemsControl ItemsSource="{Binding ExplorerTweaks}" ItemTemplate="{StaticResource ToggleItemTemplate}" />
-
-            <TextBlock Text="{Binding TaskbarSectionLabel}" FontWeight="SemiBold" FontSize="16" />
-            <ItemsControl ItemsSource="{Binding TaskbarTweaks}" ItemTemplate="{StaticResource ToggleItemTemplate}" />
-
-            <TextBlock Text="{Binding StartMenuSectionLabel}" FontWeight="SemiBold" FontSize="16" />
-            <ItemsControl ItemsSource="{Binding StartMenuTweaks}" ItemTemplate="{StaticResource ToggleItemTemplate}" />
-
-            <TextBlock Text="{Binding SystemSectionLabel}" FontWeight="SemiBold" FontSize="16" />
-            <ItemsControl ItemsSource="{Binding SystemTweaks}" ItemTemplate="{StaticResource ToggleItemTemplate}" />
-
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

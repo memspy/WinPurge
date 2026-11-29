@@ -10,7 +10,7 @@ public interface IDebloatAction
     bool IsReversible { get; }
     bool RecommendedByDefault { get; }
 
-    Task<bool> IsAppliedAsync();
+    bool IsApplied(SystemSnapshot snapshot);
     Task ApplyAsync(CancellationToken ct = default);
     Task RevertAsync(CancellationToken ct = default);
 }

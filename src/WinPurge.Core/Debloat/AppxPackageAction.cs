@@ -22,12 +22,8 @@ public sealed class AppxPackageAction : IDebloatAction
         RecommendedByDefault = recommendedByDefault;
     }
 
-    public async Task<bool> IsAppliedAsync()
-    {
-        var (_, output, _) = await PowerShellRunner.RunAsync(
-            $"if (Get-AppxPackage -Name '{_packageName}' -AllUsers -ErrorAction SilentlyContinue) {{ 'present' }} else {{ 'absent' }}");
-        return output.Trim().Equals("absent", StringComparison.OrdinalIgnoreCase);
-    }
+    public bool IsApplied(SystemSnapshot snapshot) =>
+        snapshot.PackagesKnown && !snapshot.IsPackageInstalled(_packageName);
 
     public Task ApplyAsync(CancellationToken ct = default) => PowerShellRunner.RunAsync(
         $"Get-AppxPackage -Name '{_packageName}' -AllUsers | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue; " +

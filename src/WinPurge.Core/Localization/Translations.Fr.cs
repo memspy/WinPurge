@@ -186,5 +186,11 @@ public static partial class Translations
         ["tweak.taskbar-hide-task-view.name"] = "Masquer le bouton Affichage des tâches",
         ["tweak.taskbar-hide-widgets.description"] = "Retire le bouton Widgets de la barre des tâches",
         ["tweak.taskbar-hide-widgets.name"] = "Masquer l'icône Widgets",
+        ["debloat.app.installed"] = "Installée",
+        ["debloat.status.summary"] = "Vérification terminée : {0} applications installées, {1} réglages actifs",
+        ["cleanup.status.scan-summary"] = "Analyse terminée : {0} trouvés",
+        ["cleanup.button.stop"] = "Arrêter",
+        ["cleanup.status.stopped"] = "Analyse arrêtée",
+        ["common.status.error"] = "Erreur : {0}",
     };
 }

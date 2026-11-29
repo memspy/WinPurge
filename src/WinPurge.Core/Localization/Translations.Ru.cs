@@ -186,5 +186,11 @@ public static partial class Translations
         ["tweak.taskbar-hide-task-view.name"] = "Скрыть кнопку Представление задач",
         ["tweak.taskbar-hide-widgets.description"] = "Убирает кнопку Виджетов с панели задач",
         ["tweak.taskbar-hide-widgets.name"] = "Скрыть значок Виджетов",
+        ["debloat.app.installed"] = "Установлено",
+        ["debloat.status.summary"] = "Проверка завершена: приложений установлено — {0}, активных настроек — {1}",
+        ["cleanup.status.scan-summary"] = "Сканирование завершено: найдено {0}",
+        ["cleanup.button.stop"] = "Остановить",
+        ["cleanup.status.stopped"] = "Сканирование остановлено",
+        ["common.status.error"] = "Ошибка: {0}",
     };
 }

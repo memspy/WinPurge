@@ -21,11 +21,7 @@ public sealed class ScheduledTaskAction : IDebloatAction
         _nameKey = nameKey;
     }
 
-    public async Task<bool> IsAppliedAsync()
-    {
-        var (_, output, _) = await PowerShellRunner.RunProcessAsync("schtasks.exe", $"/Query /TN \"{_taskPath}\" /FO LIST /V");
-        return output.Contains("Disabled", StringComparison.OrdinalIgnoreCase);
-    }
+    public bool IsApplied(SystemSnapshot snapshot) => snapshot.IsTaskDisabled(_taskPath);
 
     public Task ApplyAsync(CancellationToken ct = default) =>
         PowerShellRunner.RunProcessAsync("schtasks.exe", $"/Change /TN \"{_taskPath}\" /Disable", ct);

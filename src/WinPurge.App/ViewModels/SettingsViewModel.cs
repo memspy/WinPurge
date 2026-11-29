@@ -7,8 +7,10 @@ namespace WinPurge.App.ViewModels;
 public sealed record ThemeOption(ThemeMode Value, string Label);
 public sealed record LanguageOption(AppLanguage Value, string Label);
 
-public partial class SettingsViewModel : ObservableObject
+public partial class SettingsViewModel : PageViewModelBase
 {
+    protected override string TitleKey => "nav.settings";
+
     public IReadOnlyList<LanguageOption> LanguageOptions { get; } = new List<LanguageOption>
     {
         new(AppLanguage.English, "English"),
@@ -55,8 +57,6 @@ public partial class SettingsViewModel : ObservableObject
         _confirmDestructiveActions = settings.ConfirmDestructiveActions;
         _runAtWindowsStartup = SelfStartupRegistrar.IsRegistered();
         _language = LocalizationManager.Current;
-
-        LocalizationManager.LanguageChanged += () => OnPropertyChanged((string?)null);
     }
 
     partial void OnThemeChanged(ThemeMode value)

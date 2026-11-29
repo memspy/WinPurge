@@ -1,3 +1,4 @@
+using System.ServiceProcess;
 using WinPurge.Core.Localization;
 
 namespace WinPurge.Core.Debloat;
@@ -24,10 +25,14 @@ public sealed class ServiceDisableAction : IDebloatAction
         RecommendedByDefault = recommendedByDefault;
     }
 
-    public async Task<bool> IsAppliedAsync()
+    public bool IsApplied(SystemSnapshot snapshot)
     {
-        var (_, output, _) = await PowerShellRunner.RunProcessAsync("sc.exe", $"qc \"{_serviceName}\"");
-        return output.Contains("DISABLED", StringComparison.OrdinalIgnoreCase);
+        try
+        {
+            using var service = new ServiceController(_serviceName);
+            return service.StartType == ServiceStartMode.Disabled;
+        }
+        catch { return false; }
     }
 
     public async Task ApplyAsync(CancellationToken ct = default)

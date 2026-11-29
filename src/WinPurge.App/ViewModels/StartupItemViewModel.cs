@@ -8,6 +8,7 @@ namespace WinPurge.App.ViewModels;
 public partial class StartupItemViewModel : ObservableObject
 {
     private readonly StartupManager _manager;
+    private bool _suppressApply;
 
     public StartupItem Item { get; }
 
@@ -36,12 +37,13 @@ public partial class StartupItemViewModel : ObservableObject
         Item = item;
         _manager = manager;
         _isOn = item.IsEnabled;
-        LocalizationManager.LanguageChanged += () => OnPropertyChanged((string?)null);
     }
+
+    public void RefreshLocalization() => OnPropertyChanged((string?)null);
 
     partial void OnIsOnChanged(bool value)
     {
-        if (IsBusy) return;
+        if (_suppressApply) return;
         _ = ToggleAsync(value);
     }
 
@@ -50,8 +52,13 @@ public partial class StartupItemViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            if (value) await _manager.EnableAsync(Item);
-            else await _manager.DisableAsync(Item);
+            await Task.Run(() => value ? _manager.EnableAsync(Item) : _manager.DisableAsync(Item));
+        }
+        catch
+        {
+            _suppressApply = true;
+            try { IsOn = !value; }
+            finally { _suppressApply = false; }
         }
         finally { IsBusy = false; }
     }
@@ -62,9 +69,10 @@ public partial class StartupItemViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            await _manager.RemoveAsync(Item);
+            await Task.Run(() => _manager.RemoveAsync(Item));
             Removed?.Invoke(this, EventArgs.Empty);
         }
+        catch { }
         finally { IsBusy = false; }
     }
 }

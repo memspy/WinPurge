@@ -29,15 +29,15 @@ public sealed class RegistryTweakAction : IDebloatAction
         _specs = specs;
     }
 
-    public Task<bool> IsAppliedAsync()
+    public bool IsApplied(SystemSnapshot snapshot)
     {
         foreach (var spec in _specs)
         {
             using var key = OpenBase(spec.Hive).OpenSubKey(spec.SubKey);
             var current = key?.GetValue(spec.ValueName);
-            if (!Equals(current, spec.OnValue)) return Task.FromResult(false);
+            if (!Equals(current, spec.OnValue)) return false;
         }
-        return Task.FromResult(true);
+        return true;
     }
 
     public Task ApplyAsync(CancellationToken ct = default)

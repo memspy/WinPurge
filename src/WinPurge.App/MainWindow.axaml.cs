@@ -11,8 +11,9 @@ namespace WinPurge.App;
 
 public partial class MainWindow : Window
 {
+    private readonly DebloatViewModel _debloatViewModel = new();
     private readonly CleanupView _cleanupView = new() { DataContext = new CleanupViewModel() };
-    private readonly DebloatView _debloatView = new() { DataContext = new DebloatViewModel() };
+    private readonly DebloatView _debloatView;
     private readonly StartupView _startupView = new() { DataContext = new StartupViewModel() };
     private readonly SettingsView _settingsView;
 
@@ -24,6 +25,7 @@ public partial class MainWindow : Window
         settingsViewModel.ThemeChanged += (_, theme) => ApplyTheme(theme);
         ApplyTheme(settingsViewModel.Theme);
         _settingsView = new SettingsView { DataContext = settingsViewModel };
+        _debloatView = new DebloatView { DataContext = _debloatViewModel };
 
         RefreshNavLabels();
         LocalizationManager.LanguageChanged += RefreshNavLabels;
@@ -54,6 +56,7 @@ public partial class MainWindow : Window
     private void OnNavSelectionChanged(object? sender, NavigationViewSelectionChangedEventArgs e)
     {
         var tag = (e.SelectedItem as NavigationViewItem)?.Tag as string;
+        if (tag == "debloat") _ = _debloatViewModel.EnsureCheckedAsync();
         ContentArea.Content = tag switch
         {
             "cleanup" => _cleanupView,

@@ -30,28 +30,30 @@ public sealed class RecycleBinCategory : IJunkCategory
     private const uint SHERB_NOPROGRESSUI = 0x2;
     private const uint SHERB_NOSOUND = 0x4;
 
-    public Task<CategoryScanInfo> ScanAsync(CancellationToken ct = default)
-    {
-        var info = new SHQUERYRBINFO { cbSize = Marshal.SizeOf<SHQUERYRBINFO>() };
-        var hr = SHQueryRecycleBin(null, ref info);
-        return Task.FromResult(hr == 0
-            ? new CategoryScanInfo { SizeBytes = info.i64Size, ItemCount = (int)info.i64NumItems }
-            : new CategoryScanInfo());
-    }
+    public Task<CategoryScanInfo> ScanAsync(CancellationToken ct = default) =>
+        Task.Run(() =>
+        {
+            var info = new SHQUERYRBINFO { cbSize = Marshal.SizeOf<SHQUERYRBINFO>() };
+            var hr = SHQueryRecycleBin(null, ref info);
+            return hr == 0
+                ? new CategoryScanInfo { SizeBytes = info.i64Size, ItemCount = (int)info.i64NumItems }
+                : new CategoryScanInfo();
+        }, ct);
 
-    public Task<CategoryCleanResult> CleanAsync(CancellationToken ct = default)
-    {
-        var before = QuerySize();
-        var hr = SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND);
+    public Task<CategoryCleanResult> CleanAsync(CancellationToken ct = default) =>
+        Task.Run(() =>
+        {
+            var before = QuerySize();
+            var hr = SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND);
 
-        var result = new CategoryCleanResult();
-        if (hr == 0 || hr == unchecked((int)0x8000FFFF))
-            result.FreedBytes = before;
-        else
-            result.Errors.Add(string.Format(LocalizationManager.T("error.recycle-bin.hresult"), hr));
+            var result = new CategoryCleanResult();
+            if (hr == 0 || hr == unchecked((int)0x8000FFFF))
+                result.FreedBytes = before;
+            else
+                result.Errors.Add(string.Format(LocalizationManager.T("error.recycle-bin.hresult"), hr));
 
-        return Task.FromResult(result);
-    }
+            return result;
+        }, ct);
 
     private static long QuerySize()
     {

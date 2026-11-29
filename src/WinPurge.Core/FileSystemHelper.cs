@@ -1,6 +1,9 @@
+using System.IO.Enumeration;
 using System.Security.Principal;
 
 namespace WinPurge.Core;
+
+public readonly record struct DirectoryStats(long Bytes, int Files);
 
 public static class FileSystemHelper
 {
@@ -12,70 +15,81 @@ public static class FileSystemHelper
 
     public static string ExpandEnv(string path) => Environment.ExpandEnvironmentVariables(path);
 
-    public static IEnumerable<string> SafeEnumerateFiles(string root, string searchPattern = "*")
+    private static EnumerationOptions CreateOptions(bool recursive) => new()
     {
-        if (!Directory.Exists(root)) yield break;
+        RecurseSubdirectories = recursive,
+        IgnoreInaccessible = true,
+        ReturnSpecialDirectories = false,
+        AttributesToSkip = FileAttributes.ReparsePoint
+    };
 
-        var pending = new Stack<string>();
-        pending.Push(root);
-
-        while (pending.Count > 0)
+    private static FileSystemEnumerable<T> Enumerate<T>(
+        string root, string pattern, bool recursive, bool directories, FileSystemEnumerable<T>.FindTransform transform)
+    {
+        var matchAll = pattern == "*";
+        return new FileSystemEnumerable<T>(root, transform, CreateOptions(recursive))
         {
-            var dir = pending.Pop();
-            IEnumerable<string> files = Array.Empty<string>();
-            IEnumerable<string> subDirs = Array.Empty<string>();
-
-            try { files = Directory.EnumerateFiles(dir, searchPattern); } catch { }
-            try { subDirs = Directory.EnumerateDirectories(dir); } catch { }
-
-            foreach (var f in files) yield return f;
-            foreach (var d in subDirs) pending.Push(d);
-        }
+            ShouldIncludePredicate = (ref FileSystemEntry entry) =>
+                entry.IsDirectory == directories &&
+                (directories || matchAll || FileSystemName.MatchesSimpleExpression(pattern, entry.FileName))
+        };
     }
 
-    private static IEnumerable<string> SafeTopLevelFiles(string dir, string pattern)
+    public static DirectoryStats Measure(string path, string pattern = "*", bool recursive = true,
+        CancellationToken ct = default)
     {
-        try { return Directory.EnumerateFiles(dir, pattern); }
-        catch { return Array.Empty<string>(); }
-    }
+        long bytes = 0;
+        var files = 0;
 
-    public static long GetSize(string path, string searchPattern = "*", bool recursive = true)
-    {
         try
         {
-            if (File.Exists(path)) return new FileInfo(path).Length;
-            if (!Directory.Exists(path)) return 0;
+            if (File.Exists(path)) return new DirectoryStats(new FileInfo(path).Length, 1);
+            if (!Directory.Exists(path)) return default;
 
-            var files = recursive ? SafeEnumerateFiles(path, searchPattern) : SafeTopLevelFiles(path, searchPattern);
+            var lengths = Enumerate<long>(path, pattern, recursive, directories: false,
+                static (ref FileSystemEntry entry) => entry.Length);
 
-            long total = 0;
-            foreach (var f in files)
+            foreach (var length in lengths)
             {
-                try { total += new FileInfo(f).Length; } catch { }
+                bytes += length;
+                files++;
+                if ((files & 0x3FF) == 0) ct.ThrowIfCancellationRequested();
             }
-            return total;
         }
-        catch { return 0; }
+        catch (OperationCanceledException) { throw; }
+        catch { }
+
+        return new DirectoryStats(bytes, files);
     }
 
+    public static long GetSize(string path, string searchPattern = "*", bool recursive = true) =>
+        Measure(path, searchPattern, recursive).Bytes;
+
     public static CategoryCleanResult ClearDirectoryContents(
-        string path, string searchPattern = "*", bool recursive = true, bool removeEmptySubfolders = true)
+        string path, string searchPattern = "*", bool recursive = true, bool removeEmptySubfolders = true,
+        CancellationToken ct = default)
     {
         var result = new CategoryCleanResult();
         if (!Directory.Exists(path)) return result;
 
-        var files = recursive ? SafeEnumerateFiles(path, searchPattern) : SafeTopLevelFiles(path, searchPattern);
-
-        foreach (var file in files.ToList())
+        List<string> files;
+        try
         {
+            files = Enumerate<string>(path, searchPattern, recursive, directories: false,
+                static (ref FileSystemEntry entry) => entry.ToFullPath()).ToList();
+        }
+        catch { files = new List<string>(); }
+
+        foreach (var file in files)
+        {
+            ct.ThrowIfCancellationRequested();
             try
             {
-                var size = new FileInfo(file).Length;
-                var attrs = File.GetAttributes(file);
-                if (attrs.HasFlag(FileAttributes.ReadOnly))
-                    File.SetAttributes(file, attrs & ~FileAttributes.ReadOnly);
+                var info = new FileInfo(file);
+                var size = info.Length;
+                if (info.IsReadOnly) info.IsReadOnly = false;
 
-                File.Delete(file);
+                info.Delete();
                 result.FreedBytes += size;
                 result.DeletedCount++;
             }
@@ -86,27 +100,32 @@ public static class FileSystemHelper
         }
 
         if (recursive && removeEmptySubfolders)
-        {
-            IEnumerable<string> dirs;
-            try
-            {
-                dirs = Directory.EnumerateDirectories(path, "*", SearchOption.AllDirectories)
-                    .OrderByDescending(d => d.Length)
-                    .ToList();
-            }
-            catch { dirs = Array.Empty<string>(); }
-
-            foreach (var dir in dirs)
-            {
-                try
-                {
-                    if (!Directory.EnumerateFileSystemEntries(dir).Any())
-                        Directory.Delete(dir);
-                }
-                catch { }
-            }
-        }
+            RemoveEmptyDirectories(path, ct);
 
         return result;
+    }
+
+    private static void RemoveEmptyDirectories(string root, CancellationToken ct)
+    {
+        List<string> directories;
+        try
+        {
+            directories = Enumerate<string>(root, "*", recursive: true, directories: true,
+                static (ref FileSystemEntry entry) => entry.ToFullPath())
+                .OrderByDescending(d => d.Length)
+                .ToList();
+        }
+        catch { return; }
+
+        foreach (var directory in directories)
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                if (!Directory.EnumerateFileSystemEntries(directory).Any())
+                    Directory.Delete(directory);
+            }
+            catch { }
+        }
     }
 }

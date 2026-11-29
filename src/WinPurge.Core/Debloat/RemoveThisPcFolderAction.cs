@@ -26,10 +26,10 @@ public sealed class RemoveThisPcFolderAction : IDebloatAction
         _keyPath32 = $@"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{guid}";
     }
 
-    public Task<bool> IsAppliedAsync()
+    public bool IsApplied(SystemSnapshot snapshot)
     {
         using var key = Registry.LocalMachine.OpenSubKey(_keyPath64);
-        return Task.FromResult(key == null);
+        return key == null;
     }
 
     public Task ApplyAsync(CancellationToken ct = default)

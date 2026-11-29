@@ -3,7 +3,12 @@
              xmlns:sty="using:FluentAvalonia.Styling"
              x:Class="WinPurge.App.App"
              RequestedThemeVariant="Default">
+    <Application.Resources>
+        <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+        <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+    </Application.Resources>
     <Application.Styles>
         <sty:FluentAvaloniaTheme PreferSystemTheme="True" CustomAccentColor="#0078D4" />
+        <StyleInclude Source="/Styles/Soft.axaml" />
     </Application.Styles>
 </Application>

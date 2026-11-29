@@ -1,11 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using WinPurge.Core.Debloat;
-using WinPurge.Core.Localization;
 
 namespace WinPurge.App.ViewModels;
 
 public partial class DebloatToggleItemViewModel : ObservableObject
 {
+    private bool _suppressApply;
+
     public IDebloatAction Action { get; }
 
     [ObservableProperty] private bool _isOn;
@@ -17,19 +18,22 @@ public partial class DebloatToggleItemViewModel : ObservableObject
     public DebloatToggleItemViewModel(IDebloatAction action)
     {
         Action = action;
-        LocalizationManager.LanguageChanged += () => OnPropertyChanged((string?)null);
     }
 
-    public async Task RefreshAsync()
+    public void RefreshLocalization() => OnPropertyChanged((string?)null);
+
+    public void SetState(bool isOn) => SetSilently(isOn);
+
+    private void SetSilently(bool isOn)
     {
-        IsBusy = true;
-        try { IsOn = await Action.IsAppliedAsync(); }
-        finally { IsBusy = false; }
+        _suppressApply = true;
+        try { IsOn = isOn; }
+        finally { _suppressApply = false; }
     }
 
     partial void OnIsOnChanged(bool value)
     {
-        if (IsBusy) return;
+        if (_suppressApply) return;
         _ = ApplyChangeAsync(value);
     }
 
@@ -38,8 +42,11 @@ public partial class DebloatToggleItemViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            if (value) await Action.ApplyAsync();
-            else await Action.RevertAsync();
+            await Task.Run(() => value ? Action.ApplyAsync() : Action.RevertAsync());
+        }
+        catch
+        {
+            SetSilently(!value);
         }
         finally { IsBusy = false; }
     }

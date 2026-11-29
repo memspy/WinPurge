@@ -16,10 +16,10 @@ public sealed class ClassicContextMenuAction : IDebloatAction
     public bool IsReversible => true;
     public bool RecommendedByDefault => false;
 
-    public Task<bool> IsAppliedAsync()
+    public bool IsApplied(SystemSnapshot snapshot)
     {
         using var key = Registry.CurrentUser.OpenSubKey(InprocKey);
-        return Task.FromResult(key != null);
+        return key != null;
     }
 
     public Task ApplyAsync(CancellationToken ct = default)

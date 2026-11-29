@@ -186,5 +186,11 @@ public static partial class Translations
         ["tweak.taskbar-hide-task-view.name"] = "Hide the Task View button",
         ["tweak.taskbar-hide-widgets.description"] = "Removes the Widgets button from the taskbar",
         ["tweak.taskbar-hide-widgets.name"] = "Hide the Widgets icon",
+        ["debloat.app.installed"] = "Installed",
+        ["debloat.status.summary"] = "Check complete: {0} apps installed, {1} settings active",
+        ["cleanup.status.scan-summary"] = "Scan complete: {0} found",
+        ["cleanup.button.stop"] = "Stop",
+        ["cleanup.status.stopped"] = "Scan stopped",
+        ["common.status.error"] = "Error: {0}",
     };
 }

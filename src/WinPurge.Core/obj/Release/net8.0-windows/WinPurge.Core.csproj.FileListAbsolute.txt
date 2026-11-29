@@ -10,3 +10,4 @@ D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.dll
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\refint\WinPurge.Core.dll
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.pdb
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\ref\WinPurge.Core.dll
+D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.sourcelink.json

@@ -1,37 +1,43 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:c="using:WinPurge.App.Controls"
              x:Class="WinPurge.App.Views.StartupView">
-
     <ScrollViewer>
-        <StackPanel Spacing="16" Margin="4">
+        <StackPanel Spacing="24" Margin="0,0,24,32">
 
-            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                    CornerRadius="8" Padding="16">
-                <StackPanel Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Grid.Column="0" Text="{Binding StatusMessage}"
-                                   VerticalAlignment="Center" Opacity="0.8" />
-                        <Button Grid.Column="1" Content="{Binding RefreshButtonLabel}"
-                                Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" />
-                    </Grid>
-                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
-                </StackPanel>
-            </Border>
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="page-title" Text="{Binding PageTitle}" />
+                        <TextBlock Classes="caption" Text="{Binding StatusMessage}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" VerticalAlignment="Bottom"
+                            Content="{Binding RefreshButtonLabel}"
+                            Command="{Binding RefreshCommand}"
+                            IsEnabled="{Binding !IsBusy}" />
+                </Grid>
+                <ProgressBar Classes="slim" Classes.active="{Binding IsBusy}"
+                             IsIndeterminate="{Binding IsProgressIndeterminate}" />
+            </StackPanel>
 
-            <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl Classes="list fade" Classes.busy="{Binding IsBusy}" ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <ui:SettingsExpander Header="{Binding Name}" Description="{Binding Command}">
-                            <ui:SettingsExpander.Footer>
-                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SourceLabel}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding ScopeLabel}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
-                                    <ToggleSwitch IsChecked="{Binding IsOn}" IsEnabled="{Binding !IsBusy}" />
-                                    <Button Content="{Binding RemoveButtonLabel}" Command="{Binding RemoveCommand}" IsEnabled="{Binding !IsBusy}" />
+                        <c:SettingRow Classes="fade" Classes.busy="{Binding IsBusy}"
+                                      Title="{Binding Name}"
+                                      Description="{Binding Command}">
+                            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                <StackPanel Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Classes="caption" Text="{Binding SourceLabel}" TextAlignment="Right" />
+                                    <TextBlock Classes="caption" Text="{Binding ScopeLabel}" TextAlignment="Right" />
                                 </StackPanel>
-                            </ui:SettingsExpander.Footer>
-                        </ui:SettingsExpander>
+                                <ToggleSwitch Classes="bare" IsChecked="{Binding IsOn}"
+                                              IsEnabled="{Binding !IsBusy}" />
+                                <Button Content="{Binding RemoveButtonLabel}"
+                                        Command="{Binding RemoveCommand}"
+                                        IsEnabled="{Binding !IsBusy}" />
+                            </StackPanel>
+                        </c:SettingRow>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

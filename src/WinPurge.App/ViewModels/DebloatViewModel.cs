@@ -1,115 +1,155 @@
 using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WinPurge.App.Services;
 using WinPurge.Core.Debloat;
-using WinPurge.Core.Localization;
 using WinPurge.Core.Settings;
 
 namespace WinPurge.App.ViewModels;
 
-public partial class DebloatViewModel : ObservableObject
+public partial class DebloatViewModel : PageViewModelBase
 {
+    private sealed record CheckResult(Dictionary<IDebloatAction, bool> States, bool PackagesKnown);
+
+    private bool _hasChecked;
+
     public ObservableCollection<DebloatAppItemViewModel> Apps { get; }
-    public ObservableCollection<DebloatToggleItemViewModel> PrivacyTweaks { get; }
-    public ObservableCollection<DebloatToggleItemViewModel> ExplorerTweaks { get; }
-    public ObservableCollection<DebloatToggleItemViewModel> TaskbarTweaks { get; }
-    public ObservableCollection<DebloatToggleItemViewModel> StartMenuTweaks { get; }
-    public ObservableCollection<DebloatToggleItemViewModel> SystemTweaks { get; }
+    public IReadOnlyList<TweakSectionViewModel> Sections { get; }
 
-    [ObservableProperty] private bool _isBusy;
-    [ObservableProperty] private string _statusMessage = LocalizationManager.T("debloat.status.default");
-    [ObservableProperty] private double _progress;
+    protected override string TitleKey => "nav.debloat";
 
-    public string CheckButtonLabel => LocalizationManager.T("debloat.button.check");
-    public string RemoveAppsButtonLabel => LocalizationManager.T("debloat.button.remove-apps");
-    public string AppsSectionLabel => LocalizationManager.T("debloat.section.apps");
-    public string PrivacySectionLabel => LocalizationManager.T("debloat.section.privacy");
-    public string ExplorerSectionLabel => LocalizationManager.T("debloat.section.explorer");
-    public string TaskbarSectionLabel => LocalizationManager.T("debloat.section.taskbar");
-    public string StartMenuSectionLabel => LocalizationManager.T("debloat.section.start-menu");
-    public string SystemSectionLabel => LocalizationManager.T("debloat.section.system");
+    public string CheckButtonLabel => T("debloat.button.check");
+    public string RemoveAppsButtonLabel => T("debloat.button.remove-apps");
+    public string AppsSectionLabel => T("debloat.section.apps");
 
     public DebloatViewModel()
     {
+        StatusMessage = T("debloat.status.default");
+
         Apps = new ObservableCollection<DebloatAppItemViewModel>(
             BloatwareCatalog.All.Select(a => new DebloatAppItemViewModel(a)));
 
-        PrivacyTweaks = BuildToggleGroup(DebloatCategory.Privacy);
-        ExplorerTweaks = BuildToggleGroup(DebloatCategory.Explorer);
-        TaskbarTweaks = BuildToggleGroup(DebloatCategory.Taskbar);
-        StartMenuTweaks = BuildToggleGroup(DebloatCategory.StartMenu);
-        SystemTweaks = BuildToggleGroup(DebloatCategory.System);
+        var toggleActions = TweakCatalog.All
+            .Concat(TelemetryTaskCatalog.All)
+            .Concat(ServiceCatalog.All)
+            .ToList();
 
-        LocalizationManager.LanguageChanged += () => OnPropertyChanged((string?)null);
+        Sections = new List<TweakSectionViewModel>
+        {
+            BuildSection("debloat.section.privacy", DebloatCategory.Privacy, toggleActions),
+            BuildSection("debloat.section.explorer", DebloatCategory.Explorer, toggleActions),
+            BuildSection("debloat.section.taskbar", DebloatCategory.Taskbar, toggleActions),
+            BuildSection("debloat.section.start-menu", DebloatCategory.StartMenu, toggleActions),
+            BuildSection("debloat.section.system", DebloatCategory.System, toggleActions),
+        };
     }
 
-    private static ObservableCollection<DebloatToggleItemViewModel> BuildToggleGroup(DebloatCategory category) =>
-        new(TweakCatalog.All.Concat(TelemetryTaskCatalog.All).Concat(ServiceCatalog.All)
-            .Where(a => a.Category == category)
-            .Select(a => new DebloatToggleItemViewModel(a)));
+    private static TweakSectionViewModel BuildSection(
+        string titleKey, DebloatCategory category, IEnumerable<IDebloatAction> actions) =>
+        new(titleKey, actions.Where(a => a.Category == category).Select(a => new DebloatToggleItemViewModel(a)));
 
-    private IEnumerable<ObservableCollection<DebloatToggleItemViewModel>> ToggleGroups =>
-        new[] { PrivacyTweaks, ExplorerTweaks, TaskbarTweaks, StartMenuTweaks, SystemTweaks };
+    protected override void OnLocalizationChanged()
+    {
+        foreach (var app in Apps) app.RefreshLocalization();
+        foreach (var section in Sections) section.RefreshLocalization();
+        base.OnLocalizationChanged();
+    }
+
+    public Task EnsureCheckedAsync() => _hasChecked ? Task.CompletedTask : CheckAsync();
 
     [RelayCommand]
-    private async Task RefreshAsync()
+    private async Task CheckAsync()
     {
-        IsBusy = true;
-        StatusMessage = LocalizationManager.T("debloat.status.checking");
-        Progress = 0;
+        if (IsBusy) return;
+        BeginBusy(T("debloat.status.checking"), indeterminate: true);
 
-        var total = Apps.Count + ToggleGroups.Sum(g => g.Count);
-        var done = 0;
-
-        foreach (var app in Apps)
+        try
         {
-            await app.RefreshAsync();
-            done++;
-            Progress = (double)done / total;
+            var actions = Apps.Select(a => a.Action)
+                .Concat(Sections.SelectMany(s => s.Items).Select(i => i.Action))
+                .ToList();
+
+            var result = await Task.Run(() => EvaluateAsync(actions));
+            ApplyResult(result);
+            _hasChecked = true;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = T("common.status.error", ex.Message);
+        }
+        finally
+        {
+            EndBusy();
+        }
+    }
+
+    private static async Task<CheckResult> EvaluateAsync(IReadOnlyList<IDebloatAction> actions)
+    {
+        var snapshot = await SystemSnapshot.CaptureAsync();
+        var states = new Dictionary<IDebloatAction, bool>(actions.Count);
+
+        foreach (var action in actions)
+        {
+            try { states[action] = action.IsApplied(snapshot); }
+            catch { states[action] = false; }
         }
 
-        foreach (var group in ToggleGroups)
+        return new CheckResult(states, snapshot.PackagesKnown);
+    }
+
+    private void ApplyResult(CheckResult result)
+    {
+        if (result.PackagesKnown)
         {
-            foreach (var item in group)
-            {
-                await item.RefreshAsync();
-                done++;
-                Progress = (double)done / total;
-            }
+            foreach (var app in Apps)
+                app.SetState(installed: !result.States[app.Action]);
         }
 
-        StatusMessage = LocalizationManager.T("debloat.status.done");
-        IsBusy = false;
+        var active = 0;
+        foreach (var item in Sections.SelectMany(s => s.Items))
+        {
+            var isOn = result.States[item.Action];
+            item.SetState(isOn);
+            if (isOn) active++;
+        }
+
+        var installed = Apps.Count(a => a.IsPresent);
+        StatusMessage = T("debloat.status.summary", installed, active);
     }
 
     [RelayCommand]
     private async Task RemoveSelectedAppsAsync()
     {
+        if (IsBusy) return;
+
         var toRemove = Apps.Where(a => a.IsSelected && a.IsInstalled).ToList();
         if (toRemove.Count == 0) return;
 
         if (AppSettingsProvider.Current.ConfirmDestructiveActions)
         {
             var confirmed = await ConfirmationDialog.ShowAsync(
-                LocalizationManager.T("debloat.confirm.title"),
-                string.Format(LocalizationManager.T("debloat.confirm.message"), toRemove.Count));
+                T("debloat.confirm.title"),
+                T("debloat.confirm.message", toRemove.Count));
             if (!confirmed) return;
         }
 
-        IsBusy = true;
-        Progress = 0;
+        BeginBusy(string.Empty);
         var done = 0;
 
-        foreach (var app in toRemove)
+        try
         {
-            StatusMessage = string.Format(LocalizationManager.T("debloat.status.removing"), app.Name);
-            await app.RemoveAsync();
-            done++;
-            Progress = (double)done / toRemove.Count;
-        }
+            foreach (var app in toRemove)
+            {
+                StatusMessage = T("debloat.status.removing", app.Name);
+                try { await app.RemoveAsync(); }
+                catch (Exception ex) { StatusMessage = T("common.status.error", ex.Message); }
+                Progress = (double)(++done) / toRemove.Count;
+            }
 
-        StatusMessage = LocalizationManager.T("debloat.status.done");
-        IsBusy = false;
+            StatusMessage = T("debloat.status.done");
+        }
+        finally
+        {
+            EndBusy();
+        }
     }
 }

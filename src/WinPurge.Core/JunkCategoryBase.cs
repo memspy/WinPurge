@@ -11,25 +11,33 @@ public abstract class JunkCategoryBase : IJunkCategory
 
     protected abstract IEnumerable<(string Path, string Pattern, bool Recursive)> GetTargets();
 
-    public virtual Task<CategoryScanInfo> ScanAsync(CancellationToken ct = default)
-    {
-        long size = 0;
-        foreach (var (path, pattern, recursive) in GetTargets())
+    public virtual Task<CategoryScanInfo> ScanAsync(CancellationToken ct = default) =>
+        Task.Run(() =>
         {
-            ct.ThrowIfCancellationRequested();
-            size += FileSystemHelper.GetSize(FileSystemHelper.ExpandEnv(path), pattern, recursive);
-        }
-        return Task.FromResult(new CategoryScanInfo { SizeBytes = size });
-    }
+            long bytes = 0;
+            var files = 0;
 
-    public virtual Task<CategoryCleanResult> CleanAsync(CancellationToken ct = default)
-    {
-        var results = new List<CategoryCleanResult>();
-        foreach (var (path, pattern, recursive) in GetTargets())
+            foreach (var (path, pattern, recursive) in GetTargets())
+            {
+                ct.ThrowIfCancellationRequested();
+                var stats = FileSystemHelper.Measure(FileSystemHelper.ExpandEnv(path), pattern, recursive, ct);
+                bytes += stats.Bytes;
+                files += stats.Files;
+            }
+
+            return new CategoryScanInfo { SizeBytes = bytes, ItemCount = files };
+        }, ct);
+
+    public virtual Task<CategoryCleanResult> CleanAsync(CancellationToken ct = default) =>
+        Task.Run(() =>
         {
-            ct.ThrowIfCancellationRequested();
-            results.Add(FileSystemHelper.ClearDirectoryContents(FileSystemHelper.ExpandEnv(path), pattern, recursive));
-        }
-        return Task.FromResult(CategoryCleanResult.Combine(results));
-    }
+            var results = new List<CategoryCleanResult>();
+            foreach (var (path, pattern, recursive) in GetTargets())
+            {
+                ct.ThrowIfCancellationRequested();
+                results.Add(FileSystemHelper.ClearDirectoryContents(
+                    FileSystemHelper.ExpandEnv(path), pattern, recursive, ct: ct));
+            }
+            return CategoryCleanResult.Combine(results);
+        }, ct);
 }

@@ -186,5 +186,11 @@ public static partial class Translations
         ["tweak.taskbar-hide-task-view.name"] = "Schaltfläche \"Taskansicht\" ausblenden",
         ["tweak.taskbar-hide-widgets.description"] = "Entfernt die Widgets-Schaltfläche aus der Taskleiste",
         ["tweak.taskbar-hide-widgets.name"] = "Widgets-Symbol ausblenden",
+        ["debloat.app.installed"] = "Installiert",
+        ["debloat.status.summary"] = "Prüfung abgeschlossen: {0} Apps installiert, {1} Einstellungen aktiv",
+        ["cleanup.status.scan-summary"] = "Suche abgeschlossen: {0} gefunden",
+        ["cleanup.button.stop"] = "Stopp",
+        ["cleanup.status.stopped"] = "Suche gestoppt",
+        ["common.status.error"] = "Fehler: {0}",
     };
 }

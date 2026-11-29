@@ -235,3 +235,4 @@ D:\code\WinPurge\src\WinPurge.App\obj\Release\net8.0-windows\win-x64\refint\Aval
 D:\code\WinPurge\src\WinPurge.App\obj\Release\net8.0-windows\win-x64\WinPurge.DE3C4C33.Up2Date
 D:\code\WinPurge\src\WinPurge.App\obj\Release\net8.0-windows\win-x64\WinPurge.App.genruntimeconfig.cache
 D:\code\WinPurge\src\WinPurge.App\obj\Release\net8.0-windows\win-x64\ref\WinPurge.dll
+D:\code\WinPurge\src\WinPurge.App\obj\Release\net8.0-windows\win-x64\WinPurge.App.sourcelink.json
