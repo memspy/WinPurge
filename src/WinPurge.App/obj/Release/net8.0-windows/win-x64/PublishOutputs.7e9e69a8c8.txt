@@ -1,6 +1,3 @@
 D:\code\WinPurge\publish\WinPurge.pdb
-D:\code\WinPurge\publish\av_libglesv2.dll
-D:\code\WinPurge\publish\libHarfBuzzSharp.dll
-D:\code\WinPurge\publish\libSkiaSharp.dll
 D:\code\WinPurge\publish\WinPurge.Core.pdb
 D:\code\WinPurge\publish\WinPurge.exe

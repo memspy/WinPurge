@@ -6,8 +6,8 @@ D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.Gene
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.AssemblyInfoInputs.cache
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.AssemblyInfo.cs
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.csproj.CoreCompileInputs.cache
+D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.sourcelink.json
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.dll
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\refint\WinPurge.Core.dll
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.pdb
 D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\ref\WinPurge.Core.dll
-D:\code\WinPurge\src\WinPurge.Core\obj\Release\net8.0-windows\WinPurge.Core.sourcelink.json

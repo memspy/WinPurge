@@ -3,7 +3,8 @@
 Программа для очистки мусора, кэша, временных файлов, удаления предустановленных приложений,
 отключения телеметрии и управления автозагрузкой в Windows 11/10.
 
-Стек: .NET 8, Avalonia UI 11 + FluentAvalonia (интерфейс в стиле Параметров Windows), CommunityToolkit.Mvvm.
+Стек: .NET 8, WPF + WPF-UI (Fluent-интерфейс в стиле Параметров Windows, Mica на Windows 11), CommunityToolkit.Mvvm.
+Приложение рассчитано только на Windows 10/11 (x64).
 
 ## Сборка
 
@@ -39,7 +40,7 @@
     dotnet publish src/WinPurge.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
 
 Результат — один файл `publish\WinPurge.exe` со встроенной иконкой (`Assets/app.ico`),
-уже без внешних зависимостей `.dll`. Для обычной сборки без публикации достаточно `dotnet build` —
+с встроенным .NET и нативными библиотеками WPF (`IncludeNativeLibrariesForSelfExtract`). Для обычной сборки без публикации достаточно `dotnet build` —
 exe появится в `bin\Debug\net8.0-windows\WinPurge.exe`.
 
 ## Localization
@@ -84,9 +85,26 @@ with its native name.
 приложении (раздел «Параметры»). Если включал его и потом удаляешь программу, сначала выключи
 тумблер в Параметрах, иначе в реестре останется ссылка на уже стёртый .exe.
 
+## Интерфейс
+
+- Окно — `FluentWindow` с фоном Mica (на Windows 10 используется обычный фон), навигация — `NavigationView`,
+  «Параметры» вынесены в нижнюю часть панели.
+- Строки списков — один контрол `SettingRow` (заголовок, описание, ведущий и замыкающий контент),
+  стили и токены — в `Styles/Soft.xaml`. Акцентный цвет `#0078D4` задаётся в `Services/ThemeController.cs`.
+- Страницы получают готовые ViewModel; `ViewProvider` отдаёт `NavigationView` уже созданные страницы,
+  поэтому состояние (результаты сканирования, статусы) не теряется при переключении разделов.
+
+## Производительность
+
+- Сканирование и очистка идут в фоновых потоках, до 4 категорий параллельно, есть кнопка «Остановить».
+- Проверка состояния в «Приложениях и телеметрии» делает один вызов PowerShell (список AppX-пакетов и
+  задач планировщика), службы читаются через `ServiceController`, твики — из реестра; все статусы
+  применяются к интерфейсу одним пакетом.
+
 ## Известные места, требующие проверки при сборке
 
-- `SelectedValueBinding`/`DisplayMemberBinding` у `ComboBox` в `SettingsView.axaml` — API
-  зеркалит WPF, но под конкретную версию FluentAvalonia не проверялось живой сборкой.
-- Версии пакетов в `.csproj` (Avalonia 11.1.3, FluentAvaloniaUI 2.0.1, CommunityToolkit.Mvvm 8.3.2) —
-  актуальны на момент написания, при необходимости подтянуть последние через `dotnet restore`.
+- Проект не собирался в среде разработки без доступа к NuGet: при первой сборке возможны мелкие ошибки.
+- Версии пакетов в `.csproj` (WPF-UI 4.3.0, CommunityToolkit.Mvvm 8.3.2) — при необходимости подтянуть
+  последние через `dotnet restore`.
+- Имена ресурсов `SystemFillColor*`, `CardBackgroundFillColorDefaultBrush`, `AccentTextFillColorPrimaryBrush`
+  взяты из набора ресурсов WPF-UI; если какой-то отсутствует в вашей версии, элемент просто остаётся без цвета.

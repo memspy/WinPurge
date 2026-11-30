@@ -1,0 +1,70 @@
+<Page Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    Background="Transparent"
+    x:Class="WinPurge.App.Views.CleanupView"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:c="clr-namespace:WinPurge.App.Controls">
+        <StackPanel Margin="32,8,32,32">
+
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PageTitleText}" Text="{Binding PageTitle}" />
+                    <TextBlock Style="{StaticResource FigureText}" Margin="0,4,0,0" Text="{Binding TotalSelectedLabel}" />
+                    <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,0" Text="{Binding StatusMessage}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <ui:Button Margin="0,0,8,0"
+                               Content="{Binding StopButtonLabel}"
+                               Command="{Binding StopScanCommand}"
+                               Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
+                    <ui:Button Margin="0,0,8,0"
+                               Content="{Binding ScanButtonLabel}"
+                               Command="{Binding ScanCommand}"
+                               IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+                    <ui:Button Appearance="Primary"
+                               Content="{Binding CleanButtonLabel}"
+                               Command="{Binding CleanCommand}"
+                               IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+                </StackPanel>
+            </Grid>
+
+            <Border Height="3" Margin="0,0,0,24" ClipToBounds="True" Style="{StaticResource ShowWhenBusy}">
+                <ProgressBar Height="3" Minimum="0" Maximum="1"
+                             Value="{Binding Progress, Mode=OneWay}"
+                             IsIndeterminate="{Binding IsProgressIndeterminate}" />
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Categories}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <c:SettingRow Title="{Binding Name}"
+                                      Description="{Binding Description}"
+                                      IsBusy="{Binding IsWorking}">
+                            <c:SettingRow.Leading>
+                                <CheckBox MinWidth="0" VerticalAlignment="Center"
+                                          IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                            </c:SettingRow.Leading>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource RiskPill}" Margin="0,0,16,0">
+                                    <TextBlock Text="{Binding RiskLabel}" />
+                                </Border>
+                                <StackPanel Width="120" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SizeLabel}" FontWeight="SemiBold" TextAlignment="Right" />
+                                    <TextBlock Style="{StaticResource CaptionText}"
+                                               TextAlignment="Right"
+                                               Text="{Binding Status}"
+                                               Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </c:SettingRow>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+</Page>
